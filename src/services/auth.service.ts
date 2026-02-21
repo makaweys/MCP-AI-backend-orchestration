@@ -360,14 +360,22 @@ export class AuthService {
   }
 
   private async generateTokens(user: User) {
+    // Sign access token with options
     const accessToken = jwt.sign(
-      { id: user.id, email: user.email, role: user.role },
+      {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+      },
       config.JWT_SECRET,
-      { expiresIn: config.JWT_EXPIRES_IN },
+      {
+        expiresIn: config.JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"],
+      },
     );
 
+    // Sign refresh token with options
     const refreshToken = jwt.sign({ id: user.id }, config.JWT_REFRESH_SECRET, {
-      expiresIn: config.JWT_REFRESH_EXPIRES_IN,
+      expiresIn: config.JWT_REFRESH_EXPIRES_IN as jwt.SignOptions["expiresIn"],
     });
 
     // Save refresh token to database

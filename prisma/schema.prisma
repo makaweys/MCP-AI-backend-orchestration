@@ -59,12 +59,11 @@ model CodeGeneration {
   userId      String
   user        User     @relation(fields: [userId], references: [id])
   specification Json   // Store the input specification
-  generatedCode Json   // Store the generated code structure
+  generatedCode Json?  // Make this optional with ?
   language    String
   framework   String?
   architecture String?
   status      GenerationStatus @default(PENDING)
-  downloadUrl String?
   createdAt   DateTime @default(now())
   completedAt DateTime?
 }

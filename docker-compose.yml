@@ -5,7 +5,7 @@ services:
   postgres:
     image: postgres:15-alpine
     environment:
-      POSTGRES_DB: myapp
+      POSTGRES_DB: mcp_ai_backend
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
     ports:
@@ -36,7 +36,7 @@ services:
       - "3000:3000"
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://postgres:password@postgres:5432/myapp
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/mcp_ai_backend
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}

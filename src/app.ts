@@ -1,4 +1,4 @@
-// src/app.ts
+// src/app.ts (updated version)
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -38,20 +38,24 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 // API routes
 app.use("/api", routes);
 
-// Health check
-app.get("/health", (req, res) => {
-  res.status(200).json({ status: "ok" });
+// Health check - prefix unused parameters with underscore
+app.get("/health", (_req, res) => {
+  res.status(200).json({
+    status: "ok",
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+  });
 });
 
-// Error handling (must be last)
-app.use(errorHandler);
-
-// 404 handler
-app.use("*", (req, res) => {
+// 404 handler - prefix unused parameters with underscore
+app.use("*", (_req, res) => {
   res.status(404).json({
     success: false,
     message: "Route not found",
   });
 });
+
+// Error handling (must be last)
+app.use(errorHandler);
 
 export default app;

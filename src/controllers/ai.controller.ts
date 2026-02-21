@@ -61,3 +61,5 @@ export class AIController {
 }
 
 export const aiController = new AIController();
+
+export default aiController;
