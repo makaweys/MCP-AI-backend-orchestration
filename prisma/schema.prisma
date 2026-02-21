@@ -1,0 +1,117 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  password       String
+  firstName      String?
+  lastName       String?
+  role           Role      @default(USER)
+  isActive       Boolean   @default(true)
+  twoFactorSecret String?
+  twoFactorEnabled Boolean @default(false)
+  twoFactorBackupCodes String[]
+  refreshToken   String?
+  passwordResetToken String?
+  passwordResetExpires DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  
+  sessions       Session[]
+  apiKeys        ApiKey[]
+  codeGenerations CodeGeneration[]
+  aiInteractions AIInteraction[]
+  cloudResources CloudResource[]
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token        String   @unique
+  ipAddress    String?
+  userAgent    String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+}
+
+model ApiKey {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key         String   @unique
+  name        String
+  lastUsed    DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+}
+
+model CodeGeneration {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  specification Json   // Store the input specification
+  generatedCode Json   // Store the generated code structure
+  language    String
+  framework   String?
+  architecture String?
+  status      GenerationStatus @default(PENDING)
+  downloadUrl String?
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+}
+
+model AIInteraction {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  prompt      String
+  response    String?
+  model       String
+  tokensUsed  Int?
+  duration    Int?     // in milliseconds
+  status      AIStatus @default(PENDING)
+  error       String?
+  createdAt   DateTime @default(now())
+}
+
+model CloudResource {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  provider    String   // "digitalocean"
+  resourceType String  // "droplet", "kubernetes", etc.
+  resourceId  String   // ID from provider
+  name        String
+  status      String
+  config      Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum GenerationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum AIStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
